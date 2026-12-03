@@ -126,6 +126,16 @@ static inline void ieee80211_purge_tx_queue(struct ieee80211_hw *hw,
 }
 #endif
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 12, 0)
+/*
+ * Kernels before 6.12 have no ieee80211_iterate_stations_mtx(), only the
+ * RCU-protected atomic iterator. Its callback runs under rcu_read_lock() and
+ * must not sleep, so every callback passed to ieee80211_iterate_stations_mtx()
+ * in this driver must not sleep either.
+ */
+#define ieee80211_iterate_stations_mtx ieee80211_iterate_stations_atomic
+#endif
+
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0)
 /**
  * DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
